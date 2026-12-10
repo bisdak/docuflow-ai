@@ -66,8 +66,45 @@ git commit -m "chore: initialize React TypeScript app"
 
 Do not commit secrets, uploaded documents, or private datasets.
 
-## Learning notes
+## Step 2: Core document types
 
-This first step establishes a runnable, type-checked, linted, consistently formatted frontend. It does
-not yet implement the dashboard or document-processing features. The next planned task is to define
-the first document types and render mock documents.
+The shared frontend types live in `src/types/document.ts`:
+
+- `DocumentStatus` is a string union for the processing workflow. A misspelled or unsupported state
+  is rejected by TypeScript.
+- `ExtractedField` describes one extracted value, its original and normalized forms, optional source
+  evidence, and validation state. Values and evidence can be `null` so missing information stays
+  missing instead of being guessed. `pageIndex` is zero-based, matching JavaScript array indexing.
+- `Document` describes the client-visible metadata and the extracted fields for its latest result.
+  `createdAt` is an ISO 8601 timestamp string; `sizeBytes` is a byte count.
+
+These are compile-time descriptions, not runtime validation. Data received from an API will still
+need validation at the boundary before the app trusts it.
+
+The document model is now used by the sample table in Step 3 below.
+
+## Step 3: Dashboard components
+
+Reusable UI components live in `src/components/`. `AppLayout` composes the page shell and `Sidebar`;
+`DocumentTable` renders typed document rows and uses `StatusBadge` for workflow state; `UploadForm`
+validates selected MIME types and reports files through a callback. The upload callback is local only:
+there is no API request or persistent upload yet.
+
+The data is kept in `src/data/mockDocuments.ts` rather than inside `App.tsx`, so the page stays focused
+on layout. The fixture has 20 invoices, receipts, and statements in PDF, JPEG, and PNG formats. Its
+statuses cover uploaded, queued, processing, review required, approved, and failed. These are display
+fixtures only; there is no backend or OCR result associated with them.
+
+Run `npm test` to verify the rendered row count and status coverage.
+
+## Step 4: Search, filters, and request states
+
+The document page searches filenames, MIME types, and status labels as the user types. The status
+select can be combined with search; the count reports the visible matches out of the loaded total.
+An empty result set has a different message from an empty document collection.
+
+`loadMockDocuments()` simulates an asynchronous local load with a short delay so the loading state can
+be seen. The page also shows a retryable error state if that loader rejects. This is UI practice only:
+no network request is made, and the 250 ms delay should be removed when a real API is connected.
+
+Run `npm test` to verify search, status filtering, empty results, loading, and retry after an error.
