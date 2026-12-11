@@ -1,5 +1,27 @@
 export type DocumentStatus =
-  'uploaded' | 'queued' | 'processing' | 'review_required' | 'approved' | 'failed';
+  'uploaded' | 'queued' | 'processing' | 'review_required' | 'approved' | 'rejected' | 'failed';
+
+export type DocumentActivityType =
+  'uploaded' | 'extracted' | 'field_corrected' | 'approved' | 'rejected';
+
+export interface DocumentActivity {
+  id: string;
+  type: DocumentActivityType;
+  message: string;
+  actor: string;
+  occurredAt: string;
+}
+
+export interface ReviewSubmission {
+  decision: 'approve' | 'reject';
+  fields: readonly ExtractedField[];
+  reason?: string;
+}
+
+export interface ReviewResult {
+  document: Document;
+  activities: DocumentActivity[];
+}
 
 export interface ExtractedField {
   id: string;

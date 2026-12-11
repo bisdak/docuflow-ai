@@ -1,15 +1,10 @@
-import type { ReactNode } from 'react';
-import { Sidebar, type NavPage } from './Sidebar';
+import { Outlet } from 'react-router';
+import { Sidebar } from './Sidebar';
 
-interface AppLayoutProps {
-  activePage: NavPage;
-  children: ReactNode;
-}
-
-export function AppLayout({ activePage, children }: AppLayoutProps) {
+export function AppLayout() {
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} />
+      <Sidebar />
       <div className="app-frame">
         <header className="topbar">
           <p>Document operations</p>
@@ -17,7 +12,9 @@ export function AppLayout({ activePage, children }: AppLayoutProps) {
             KM
           </button>
         </header>
-        <main className="page-content">{children}</main>
+        <main className="page-content">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

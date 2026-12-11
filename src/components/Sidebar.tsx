@@ -1,20 +1,21 @@
-export type NavPage = 'overview' | 'documents' | 'upload' | 'metrics';
+import { Link, NavLink } from 'react-router';
 
-interface SidebarProps {
-  activePage: NavPage;
-}
+type NavigationItem = {
+  label: string;
+  to: string;
+  page: 'documents' | 'upload' | 'metrics';
+};
 
-const navigationItems: { label: string; page: NavPage; href: string }[] = [
-  { label: 'Overview', page: 'overview', href: '/' },
-  { label: 'Documents', page: 'documents', href: '/documents' },
-  { label: 'Upload', page: 'upload', href: '/upload' },
-  { label: 'Metrics', page: 'metrics', href: '/metrics' },
+const navigationItems: NavigationItem[] = [
+  { label: 'Documents', page: 'documents', to: '/documents' },
+  { label: 'Upload', page: 'upload', to: '/upload' },
+  { label: 'Metrics', page: 'metrics', to: '/metrics' },
 ];
 
-export function Sidebar({ activePage }: SidebarProps) {
+export function Sidebar() {
   return (
     <aside className="sidebar">
-      <a className="brand" href="/" aria-label="DocuFlow AI home">
+      <Link className="brand" to="/documents" aria-label="DocuFlow AI home">
         <span className="brand-mark" aria-hidden="true">
           D
         </span>
@@ -22,19 +23,18 @@ export function Sidebar({ activePage }: SidebarProps) {
           <strong>DocuFlow</strong>
           <small>DOCUMENT INTELLIGENCE</small>
         </span>
-      </a>
+      </Link>
       <p className="nav-caption">WORKSPACE</p>
       <nav aria-label="Primary navigation">
-        {navigationItems.map(({ label, page, href }) => (
-          <a
-            aria-current={activePage === page ? 'page' : undefined}
-            className={`nav-link${activePage === page ? ' is-active' : ''}`}
-            href={href}
+        {navigationItems.map(({ label, page, to }) => (
+          <NavLink
+            className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
             key={page}
+            to={to}
           >
             <span className={`nav-dot nav-dot-${page}`} aria-hidden="true" />
             {label}
-          </a>
+          </NavLink>
         ))}
       </nav>
       <div className="sidebar-note">

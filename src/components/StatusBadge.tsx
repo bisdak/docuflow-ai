@@ -10,6 +10,7 @@ const statusLabels: Record<DocumentStatus, string> = {
   processing: 'Processing',
   review_required: 'Review required',
   approved: 'Approved',
+  rejected: 'Rejected',
   failed: 'Failed',
 };
 

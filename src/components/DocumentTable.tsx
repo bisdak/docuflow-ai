@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { Document } from '../types/document';
 import { StatusBadge } from './StatusBadge';
 
@@ -57,7 +58,9 @@ export function DocumentTable({
                   <span className="file-icon" aria-hidden="true">
                     {getFileTypeLabel(document.mimeType)}
                   </span>
-                  <span className="file-name">{document.filename}</span>
+                  <Link className="file-name file-link" to={`/documents/${document.id}`}>
+                    {document.filename}
+                  </Link>
                 </td>
                 <td className="muted-cell">{getFileTypeLabel(document.mimeType)}</td>
                 <td className="muted-cell">{dateFormatter.format(new Date(document.createdAt))}</td>

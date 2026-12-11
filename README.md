@@ -87,8 +87,9 @@ The document model is now used by the sample table in Step 3 below.
 
 Reusable UI components live in `src/components/`. `AppLayout` composes the page shell and `Sidebar`;
 `DocumentTable` renders typed document rows and uses `StatusBadge` for workflow state; `UploadForm`
-validates selected MIME types and reports files through a callback. The upload callback is local only:
-there is no API request or persistent upload yet.
+previews the selected filenames, file types, and sizes before submission. It accepts PDF, JPEG, and PNG
+MIME types and rejects individual files larger than 10 MiB. These are client-side checks for the mock
+flow; a real API must independently validate type and size.
 
 The data is kept in `src/data/mockDocuments.ts` rather than inside `App.tsx`, so the page stays focused
 on layout. The fixture has 20 invoices, receipts, and statements in PDF, JPEG, and PNG formats. Its
@@ -103,8 +104,60 @@ The document page searches filenames, MIME types, and status labels as the user 
 select can be combined with search; the count reports the visible matches out of the loaded total.
 An empty result set has a different message from an empty document collection.
 
-`loadMockDocuments()` simulates an asynchronous local load with a short delay so the loading state can
-be seen. The page also shows a retryable error state if that loader rejects. This is UI practice only:
-no network request is made, and the 250 ms delay should be removed when a real API is connected.
+`MockDocumentApi.listDocuments()` simulates an asynchronous load with a short delay so the loading
+state can be seen. The page also shows a retryable error state if the adapter rejects. This is UI
+practice only: no network request is made, and the mock delay should be removed when a real API is
+connected.
 
 Run `npm test` to verify search, status filtering, empty results, loading, and retry after an error.
+
+## Step 5: Client-side routes
+
+`src/App.tsx` defines the routes inside a shared `AppLayout`:
+
+- `/documents` lists and filters the mock documents.
+- `/documents/:id` displays one document's mock metadata and extracted fields.
+- `/upload` hosts the local file-selection form.
+- `/metrics` summarizes the mock data by status.
+
+The root path redirects to `/documents`, and unknown paths show a not-found page. Selecting a filename
+in the table opens its detail route. All page data now flows through a typed API contract backed by an
+in-memory mock adapter; there is still no network API or database connection.
+
+## Step 6: Typed API contract and mock adapter
+
+`src/api/DocumentApi.ts` defines the `DocumentApi` interface for listing documents, looking up one
+by ID, adding uploaded files, and retrieving status metrics. `src/api/MockDocumentApi.ts` implements
+that contract using the existing typed fixtures. Uploads store file metadata only, then create clearly
+labeled sample extraction fields so the new record can be reviewed and approved. Mock records, decisions,
+and activity are held in tab-scoped `sessionStorage`, so refreshes within the same tab preserve the flow;
+no original file bytes are stored or sent to a server.
+
+Pages depend on the shared `documentApi` instance exported from `src/api/index.ts`, not on fixture
+storage details. Later, a real HTTP adapter can implement the same interface, while the UI can keep
+using the same method signatures. The interface provides compile-time checking; any real server
+response will still need runtime validation at the API boundary.
+
+The API tests cover list, lookup, upload, and metrics behavior. Run `npm test` to check them alongside
+the existing route and UI tests.
+
+## Step 7: Human review workspace
+
+`/documents/:id/review` presents a responsive two-pane workspace: an illustrative document panel on
+the left and editable extracted values, original values, validation states, and page evidence on the
+right. The document detail page links into this review route.
+
+The current fixtures contain no original file bytes or preview URL, so the left pane is explicitly a
+mock representation derived from fixture evidence—not a rendering of the real PDF. Edits remain in
+React state until a reviewer submits a decision. The mock API then stores corrected field values and the
+status change in the tab's session, switching the document to `approved` or `rejected` and adding
+correction/decision events to the activity timeline. The timeline starts with mock upload and extraction
+events. Rejections may
+include a reason. Mock decisions, edits, and activity survive refreshes in the same tab through
+`sessionStorage`, but disappear when the tab session ends. API failures are surfaced without clearing
+local edits. The route tests include the full upload → documents → details → review → approve flow.
+
+On small screens, the preview and field editor stack vertically, decision buttons become full-width, and
+spacing is reduced to avoid horizontal overflow. Each editable field announces its original extracted
+value, source evidence, and validation state. `src/pages/ReviewPage.test.tsx` covers semantic labels,
+keyboard navigation, save-error behavior, and an axe-core WCAG scan.
